@@ -1,22 +1,27 @@
-# ASTRA — Anatomy of a Beyond-Visual-Range Missile
+# ASTRA — How a Missile Hunts
 
-An interactive 3D explainer showing **how a modern air-to-air missile finds, tracks
-and hunts an enemy aircraft**, presented on India's DRDO **Astra Mk-1** BVRAAM.
+A **self-playing cinematic** showing how a modern beyond-visual-range air-to-air
+missile finds and hunts its target, presented on India's DRDO **Astra**. It plays
+automatically on load — no reading required, just short captions on each beat.
 
-Open `index.html` (served over HTTP — see below) to explore:
+The sequence:
 
-- **Rotatable 3D model** — drag to orbit, scroll to zoom, click any marker.
-- **Six major components** explained one by one — active radar seeker, guidance &
-  navigation (INS), warhead & proximity fuze, mid-course data link, rocket motor,
-  and the tail control fins.
-- **The Kill Chain** — an animated diagram walking through the four phases of a BVR
-  shot: launch & boost → mid-course (INS + data link) → terminal (seeker active) →
-  intercept.
+1. **Title** — the missile in space.
+2. **Component fly-through** — the camera pushes in on each major part with a
+   one-line caption: active radar seeker, guidance (INS), warhead & fuze,
+   data link, rocket motor, control fins.
+3. **The Hunt** — a climactic run: launch (motor ignites) → mid-course (flies on
+   INS + data link) → terminal (seeker locks the target reticle) → intercept
+   (proximity detonation).
+4. Loops via the **Replay** button.
+
+Minimal controls sit at the bottom: play/pause, restart, skip, and a scene
+scrubber. Drag to look around; tap to pause. Everything else runs itself.
 
 ## Running it
 
-Because it loads an ES-module build of three.js and a `.glb` model, it must be
-served over HTTP (opening the file directly will be blocked by the browser):
+It loads an ES-module build of three.js and a `.glb` model, so it must be served
+over HTTP (opening the file directly is blocked by the browser):
 
 ```bash
 cd astra-missile
@@ -31,7 +36,7 @@ Pages) and link to `astra-missile/index.html`.
 
 | Path | Purpose |
 |------|---------|
-| `index.html` | The whole visual (HTML + CSS + three.js scene, self-contained). |
+| `index.html` | The whole cinematic (HTML + CSS + three.js scene, self-contained). |
 | `astra.glb` | The 3D missile, Draco-compressed (~5.8 MB). |
 | `vendor/` | A local copy of three.js + the Draco decoder, so there are no CDN dependencies. |
 
@@ -42,8 +47,8 @@ The 3D model is *"AIM-120 AMRAAM Air To Air Missile"* by **Batuhan KOÇ**
 licensed under [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). For this
 educational illustration the body texture was re-worked — the original
 manufacturer/type markings were removed and the airframe re-labelled **ASTRA**.
-Attribution to the original author is retained here and in the page footer as the
-licence requires. Built with [three.js](https://threejs.org).
+Attribution to the original author is retained here as the licence requires.
+Built with [three.js](https://threejs.org).
 
-*Specifications shown are approximate, public-domain figures for the Astra Mk-1 and
-this page is intended purely as an educational visual.*
+*Specifications and phases shown are approximate and for educational illustration
+only.*
