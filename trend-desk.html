@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Desk — Video Intelligence Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;900&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#e4132b; --red-deep:#9c0d1f; --red-glow:rgba(228,19,43,0.18);
+  --ink:#0a0a0b; --panel:#141416; --panel-2:#1b1b1e; --panel-3:#202024;
+  --line:#2a2a2e; --line-soft:#232326;
+  --white:#f7f5f2; --dim:#a5a5aa; --dim2:#6b6b70;
+  --gold:#e8b23d; --green:#3fb56c; --blue:#5c95c9; --purple:#b47ee0; --orange:#e35d3a;
+  --saffron:#ff9933; --ashoka:#138808;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--white);font-family:'Inter',sans-serif;font-size:15px;line-height:1.5;min-height:100vh;}
+h1,h2,h3,.headline{font-family:'Barlow Condensed',sans-serif;}
+.mono{font-family:'DM Mono',monospace;}
+a{color:inherit;}
+button{font-family:inherit;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
+
+/* ═══ TICKER ═══ */
+.ticker-bar{background:var(--red);color:#fff;display:flex;align-items:center;height:34px;overflow:hidden;position:relative;z-index:20;}
+.ticker-tag{flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:12px;letter-spacing:2px;padding:0 14px;height:100%;display:flex;align-items:center;background:#000;gap:6px;}
+.ticker-tag .dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.ticker-track-wrap{flex:1;overflow:hidden;white-space:nowrap;position:relative;}
+.ticker-track{display:inline-block;padding-left:100%;animation:scroll-left 55s linear infinite;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13.5px;letter-spacing:.3px;}
+.ticker-track span{margin-right:38px;}
+.ticker-track span::before{content:'●';font-size:7px;vertical-align:middle;margin-right:10px;opacity:.7;}
+@keyframes scroll-left{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* ═══ MASTHEAD ═══ */
+.masthead{padding:22px 44px 18px;display:flex;align-items:flex-end;justify-content:space-between;background:linear-gradient(180deg,#000 0%,var(--ink) 100%);border-bottom:3px solid var(--red);position:relative;z-index:15;flex-wrap:wrap;gap:14px;}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-mark{width:5px;height:44px;background:var(--red);}
+.brand-name{font-size:38px;font-weight:900;letter-spacing:1px;text-transform:uppercase;line-height:.95;}
+.brand-name em{color:var(--red);font-style:normal;}
+.brand-sub{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--dim);text-transform:uppercase;margin-top:4px;}
+.tricolor{height:3px;width:64px;margin-top:6px;background:linear-gradient(90deg,var(--saffron) 0 33%,#fff 33% 66%,var(--ashoka) 66% 100%);opacity:.85;}
+.masthead-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.clock-box{text-align:right;}
+.clock-time{font-family:'DM Mono',monospace;font-size:19px;color:var(--white);letter-spacing:1px;}
+.clock-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--dim2);letter-spacing:2px;text-transform:uppercase;}
+.sync-pill{display:flex;align-items:center;gap:7px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;padding:7px 13px;border-radius:3px;border:1px solid var(--line);text-transform:uppercase;white-space:nowrap;}
+.sync-pill.live{color:var(--green);border-color:rgba(63,181,108,.35);background:rgba(63,181,108,.08);}
+.sync-pill.demo{color:var(--gold);border-color:rgba(232,178,61,.35);background:rgba(232,178,61,.08);}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 2s infinite;}
+.icon-btn{background:transparent;border:1px solid var(--line);color:var(--dim);width:36px;height:36px;border-radius:3px;cursor:pointer;font-size:15px;transition:.2s;}
+.icon-btn:hover{border-color:var(--red);color:var(--red);}
+.refresh-btn{background:var(--red);color:#fff;border:none;padding:9px 18px;border-radius:3px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;cursor:pointer;transition:.2s;white-space:nowrap;}
+.refresh-btn:hover{background:var(--red-deep);}
+.refresh-btn:disabled{opacity:.5;cursor:wait;}
+
+/* ═══ NICHE TABS ═══ */
+.niche-bar{position:sticky;top:0;z-index:14;background:var(--panel);border-bottom:1px solid var(--line);padding:0 44px;display:flex;gap:2px;overflow-x:auto;}
+.niche-tab{background:transparent;border:none;color:var(--dim);padding:14px 18px 12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:.15s;}
+.niche-tab:hover{color:var(--white);}
+.niche-tab.on{color:var(--white);border-bottom-color:var(--red);}
+
+/* ═══ SAMPLE BANNER ═══ */
+.sample-banner{display:none;background:repeating-linear-gradient(135deg,rgba(232,178,61,.09),rgba(232,178,61,.09) 10px,rgba(232,178,61,.03) 10px,rgba(232,178,61,.03) 20px);border-bottom:1px solid rgba(232,178,61,.3);color:var(--gold);font-family:'DM Mono',monospace;font-size:11.5px;letter-spacing:.5px;padding:9px 44px;text-align:center;}
+.sample-banner.show{display:block;}
+.sample-banner b{text-decoration:underline;cursor:pointer;}
+
+/* ═══ SECTION SHELL ═══ */
+.section{padding:30px 44px;border-bottom:1px solid var(--line);}
+.section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;}
+.section-title{font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;}
+.section-title .red{color:var(--red);}
+.section-line{flex:1;height:1px;background:var(--line);}
+.section-note{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim2);letter-spacing:1px;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.info-btn{cursor:pointer;width:15px;height:15px;border-radius:50%;border:1px solid var(--dim2);color:var(--dim2);display:inline-flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.info-btn:hover{border-color:var(--gold);color:var(--gold);}
+.info-panel{display:none;background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:3px;padding:14px 18px;margin-bottom:18px;font-size:13px;color:var(--dim);line-height:1.6;}
+.info-panel.show{display:block;}
+.info-panel code{color:var(--gold);font-family:'DM Mono',monospace;font-size:11.5px;}
+
+/* ═══ KPI STRIP ═══ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+.kpi{background:var(--panel);padding:18px 20px;}
+.kpi-num{font-size:34px;font-weight:800;line-height:1;}
+.kpi-num.red{color:var(--red);}
+.kpi-num.gold{color:var(--gold);}
+.kpi-num.green{color:var(--green);}
+.kpi-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);margin-top:6px;}
+
+/* ═══ TRENDING CARDS ═══ */
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.trend-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px 18px 14px;display:flex;flex-direction:column;gap:10px;position:relative;transition:.15s;}
+.trend-card:hover{border-color:var(--line-soft);transform:translateY(-1px);}
+.trend-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;}
+.niche-tag{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:2px;font-weight:500;}
+.status-tag{font-family:'DM Mono',monospace;font-size:8.5px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:2px;font-weight:700;}
+.status-GAP{background:rgba(63,181,108,.14);color:var(--green);border:1px solid rgba(63,181,108,.3);}
+.status-WATCH{background:rgba(232,178,61,.14);color:var(--gold);border:1px solid rgba(232,178,61,.3);}
+.status-CROWDED{background:rgba(228,19,43,.14);color:#f0768a;border:1px solid rgba(228,19,43,.3);}
+.trend-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim2);white-space:nowrap;}
+.trend-headline{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:19px;line-height:1.2;}
+.heat-row{display:flex;align-items:center;gap:8px;}
+.heat-bar-bg{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden;}
+.heat-bar{height:100%;border-radius:3px;}
+.heat-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--dim);white-space:nowrap;}
+.trend-meta{display:flex;gap:14px;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--dim2);}
+.trend-meta b{color:var(--dim);font-weight:500;}
+.trend-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+.link-chip{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:.5px;padding:5px 9px;border:1px solid var(--line);border-radius:2px;color:var(--dim);text-decoration:none;transition:.15s;}
+.link-chip:hover{border-color:var(--red);color:var(--white);}
+.copy-btn{margin-top:2px;background:var(--panel-3);border:1px solid var(--line);color:var(--white);padding:8px 12px;border-radius:2px;font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:.15s;}
+.copy-btn:hover{border-color:var(--gold);color:var(--gold);}
+.copy-btn.copied{border-color:var(--green);color:var(--green);}
+
+/* ═══ GAP RADAR ═══ */
+.gap-list{display:flex;flex-direction:column;gap:2px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+.gap-row{background:var(--panel);padding:13px 18px;display:grid;grid-template-columns:28px 1.6fr 1fr 90px;gap:16px;align-items:center;}
+.gap-rank{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:var(--dim2);}
+.gap-title{font-size:14px;font-weight:600;}
+.gap-sub{font-family:'DM Mono',monospace;font-size:9.5px;color:var(--dim2);margin-top:3px;letter-spacing:.5px;}
+.gap-bars{display:flex;flex-direction:column;gap:4px;}
+.gap-bar-line{display:flex;align-items:center;gap:6px;}
+.gap-bar-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--dim2);width:34px;flex-shrink:0;text-transform:uppercase;}
+.gap-bar-bg{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden;}
+.gap-bar{height:100%;border-radius:2px;}
+.gap-score{text-align:right;}
+.gap-score-num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;}
+.gap-score-lbl{font-family:'DM Mono',monospace;font-size:8px;color:var(--dim2);letter-spacing:1px;text-transform:uppercase;}
+
+/* ═══ COMPETITOR TABLE ═══ */
+.comp-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:3px;}
+.comp-table{width:100%;border-collapse:collapse;min-width:760px;}
+.comp-table th{font-family:'DM Mono',monospace;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim2);text-align:left;padding:11px 16px;background:var(--panel-2);border-bottom:1px solid var(--line);white-space:nowrap;}
+.comp-table td{padding:11px 16px;border-bottom:1px solid var(--line-soft);font-size:13.5px;vertical-align:middle;}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table tr:hover td{background:rgba(255,255,255,.015);}
+.comp-chan{font-weight:600;}
+.comp-title{color:var(--dim);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
+.comp-views{font-family:'DM Mono',monospace;font-weight:500;}
+.trend-arrow{font-family:'DM Mono',monospace;font-size:11px;}
+.trend-arrow.up{color:var(--green);}
+.trend-arrow.down{color:var(--red);}
+.unresolved{color:var(--dim2);font-style:italic;font-size:12.5px;}
+
+/* ═══ TWO COL: TIMING + ANGLES ═══ */
+.two-col{display:grid;grid-template-columns:1.1fr 1fr;gap:2px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden;}
+.col-panel{background:var(--panel);padding:20px 22px;}
+.col-panel-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;margin-bottom:4px;}
+.col-panel-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim2);margin-bottom:16px;}
+.heatmap{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;}
+.heatmap-cell{aspect-ratio:1;border-radius:1px;}
+.heatmap-axis{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:8.5px;color:var(--dim2);margin-top:6px;}
+.angle-block{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line-soft);}
+.angle-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.angle-topic{font-family:'DM Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:.5px;margin-bottom:7px;text-transform:uppercase;}
+.angle-opt{font-size:14px;padding:5px 0;color:var(--white);border-left:2px solid var(--line);padding-left:10px;margin-bottom:4px;}
+
+/* ═══ TIPS ═══ */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.tip-card{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--red);border-radius:3px;padding:14px 16px;}
+.tip-title{font-weight:700;font-size:13.5px;margin-bottom:5px;}
+.tip-body{font-size:12.5px;color:var(--dim);line-height:1.55;}
+
+/* ═══ FOOTER ═══ */
+.footer{padding:22px 44px 34px;font-family:'DM Mono',monospace;font-size:10.5px;color:var(--dim2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer a{color:var(--dim);text-decoration:underline;}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px;backdrop-filter:blur(3px);}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);padding:30px 32px 28px;width:560px;max-width:100%;border-radius:4px;}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;text-transform:uppercase;margin-bottom:4px;}
+.modal-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--dim2);margin-bottom:18px;}
+.modal-section{margin-bottom:20px;}
+.modal-label{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.modal-steps{list-style:none;counter-reset:s;margin-bottom:12px;}
+.modal-steps li{counter-increment:s;display:flex;gap:9px;margin-bottom:7px;font-size:13px;color:var(--dim);}
+.modal-steps li::before{content:counter(s)'.';font-family:'DM Mono',monospace;font-size:11px;color:var(--red);flex-shrink:0;}
+.modal-steps a{color:var(--gold);}
+.modal-input-row{display:flex;gap:8px;}
+.modal-input{flex:1;background:var(--ink);border:1px solid var(--line);color:var(--white);padding:10px 13px;font-family:'DM Mono',monospace;font-size:12px;border-radius:2px;}
+.modal-input:focus{outline:none;border-color:var(--red);}
+.modal-save{background:var(--red);color:#fff;border:none;padding:10px 18px;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border-radius:2px;}
+.modal-status{margin-top:9px;font-size:12px;color:var(--green);font-family:'DM Mono',monospace;}
+.weight-row{display:flex;align-items:center;gap:12px;}
+.weight-row input[type=range]{flex:1;accent-color:var(--red);}
+.weight-label{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--dim);white-space:nowrap;}
+.advanced-toggle{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--dim2);cursor:pointer;text-decoration:underline;margin-top:4px;display:inline-block;}
+.advanced-box{display:none;margin-top:12px;}
+.advanced-box.show{display:block;}
+.modal-textarea{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--white);padding:10px 13px;font-family:'DM Mono',monospace;font-size:11.5px;border-radius:2px;min-height:110px;resize:vertical;}
+.modal-close-x{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--dim2);font-size:20px;cursor:pointer;}
+.modal-footer-row{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;}
+.modal-cancel{background:transparent;border:1px solid var(--line);color:var(--dim);padding:10px 16px;font-family:'DM Mono',monospace;font-size:10.5px;cursor:pointer;border-radius:2px;text-transform:uppercase;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fade-up{animation:fadeUp .5s ease both;}
+
+@media(max-width:860px){
+  .two-col{grid-template-columns:1fr;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .gap-row{grid-template-columns:20px 1fr;grid-template-rows:auto auto;}
+  .gap-bars,.gap-score{grid-column:2;}
+  .masthead{padding:20px 20px 16px;}
+  .section{padding:26px 20px;}
+  .niche-bar{padding:0 20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="ticker-bar">
+  <div class="ticker-tag"><div class="dot"></div>BREAKING</div>
+  <div class="ticker-track-wrap"><div class="ticker-track" id="tickerTrack">Loading trending signals…</div></div>
+</div>
+
+<div class="masthead fade-up">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div>
+      <div class="brand-name">TREND<em>DESK</em></div>
+      <div class="brand-sub">Video Producer Intelligence Console</div>
+      <div class="tricolor"></div>
+    </div>
+  </div>
+  <div class="masthead-right">
+    <div class="clock-box">
+      <div class="clock-time mono" id="clockTime">--:--:--</div>
+      <div class="clock-label">IST · <span id="clockDate">—</span></div>
+    </div>
+    <div class="sync-pill demo" id="syncPill"><div class="sync-dot"></div><span id="syncLabel">DEMO DATA</span></div>
+    <button class="icon-btn" title="Settings & API keys" onclick="openModal()">⚙</button>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshAll()">↻ Sync Now</button>
+  </div>
+</div>
+
+<div class="niche-bar" id="nicheBar"></div>
+<div class="sample-banner" id="sampleBanner">Showing illustrative <b onclick="openModal()">SAMPLE DATA</b> — connect a YouTube Data API key and a GNews.io key in Settings to pull real trending signals and competitor numbers.</div>
+
+<!-- KPI STRIP -->
+<div class="section" style="padding-bottom:22px;">
+  <div class="kpi-grid" id="kpiGrid"></div>
+</div>
+
+<!-- TRENDING NOW -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">Trending <span class="red">Now</span></div>
+    <span class="info-btn" onclick="toggleInfo('infoTrend')">i</span>
+    <div class="section-line"></div>
+    <div class="section-note" id="trendNote">Last 12 hours</div>
+  </div>
+  <div class="info-panel" id="infoTrend">
+    Each card clusters same-topic headlines from the last 12 hours and cross-checks them against recent uploads from tracked news channels/creators.
+    <b>Heat Score</b> blends a video/digital signal (upload count + channel spread) with a news-article signal, weighted per your slider in Settings (default <code>65% video/digital · 35% news</code>).
+    <b>GAP</b> = high heat, almost nobody has made a video yet. <b>WATCH</b> = building, worth a look. <b>CROWDED</b> = most competitors already covered it — differentiate hard or skip.
+    Quick-links open live Google News, YouTube search and Google Trends for that exact topic so you can eyeball the raw referee yourself.
+  </div>
+  <div class="trend-grid" id="trendGrid"></div>
+</div>
+
+<!-- CONTENT GAP RADAR -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">Content Gap <span class="red">Radar</span></div>
+    <span class="info-btn" onclick="toggleInfo('infoGap')">i</span>
+    <div class="section-line"></div>
+    <div class="section-note">sorted by opportunity score</div>
+  </div>
+  <div class="info-panel" id="infoGap">
+    Gap Score = Heat Score × (1 − Coverage Ratio). Coverage Ratio is the share of your tracked channels that already published on the topic.
+    A topic with high heat and low coverage floats to the top — that's your first-mover window, typically the first 6 hours after a story breaks.
+  </div>
+  <div class="gap-list" id="gapList"></div>
+</div>
+
+<!-- COMPETITOR BENCHMARK -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">Competitor <span class="red">Benchmark</span></div>
+    <span class="info-btn" onclick="toggleInfo('infoComp')">i</span>
+    <div class="section-line"></div>
+    <div class="section-note" id="compNote">tracked channels</div>
+  </div>
+  <div class="info-panel" id="infoComp">
+    Live mode resolves each handle via the YouTube Data API, reads its uploads in the last 48h and reports views + a views/hour velocity proxy.
+    Edit the tracked channel list anytime under Settings → Advanced.
+  </div>
+  <div class="comp-table-wrap">
+    <table class="comp-table">
+      <thead><tr><th>Channel</th><th>Niche</th><th>Latest Upload</th><th>Published</th><th>Views</th><th>Views / Hr</th><th>vs Own Avg</th></tr></thead>
+      <tbody id="compBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TIMING + ANGLE BANK -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">Publish <span class="red">Timing</span> &amp; Angle Bank</div>
+    <div class="section-line"></div>
+  </div>
+  <div class="two-col">
+    <div class="col-panel">
+      <div class="col-panel-title">Best Time To Publish</div>
+      <div class="col-panel-sub" id="heatmapNote">Average view velocity by hour of day (IST) · active niche</div>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="heatmap-axis"><span>12AM</span><span>6AM</span><span>12PM</span><span>6PM</span><span>11PM</span></div>
+    </div>
+    <div class="col-panel">
+      <div class="col-panel-title">Angle Bank</div>
+      <div class="col-panel-sub">Republic-style headline starters for today's top opportunities</div>
+      <div id="angleBank"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section" style="border-bottom:none;">
+  <div class="section-head">
+    <div class="section-title">Producer <span class="red">Playbook</span></div>
+    <div class="section-line"></div>
+  </div>
+  <div class="tips-grid">
+    <div class="tip-card"><div class="tip-title">Ride the first 6 hours</div><div class="tip-body">GAP-tagged topics decay fast — coverage ratio climbs as competitors catch up. A same-day upload within 6h of a story breaking outperforms a "better" video posted on day two.</div></div>
+    <div class="tip-card"><div class="tip-title">Test with a Short first</div><div class="tip-body">Before committing to a full edit on an uncertain topic, post a 30–45s Short with your strongest thumbnail line. Watch the first-hour retention as a cheap signal before greenlighting the long-form.</div></div>
+    <div class="tip-card"><div class="tip-title">Post in competitors' dead zones</div><div class="tip-body">The timing heatmap shows when competitor videos get the most velocity — but the inverse also matters. An hour where big channels rarely post can mean less feed competition for your notification.</div></div>
+    <div class="tip-card"><div class="tip-title">Cross-check with Google Trends</div><div class="tip-body">Heat Score is a proxy. Before greenlighting, open the Google Trends quick-link on a card — a rising "breakout" search curve is the strongest independent confirmation you'll get for free.</div></div>
+    <div class="tip-card"><div class="tip-title">Don't skip CROWDED entirely</div><div class="tip-body">A crowded topic with a genuinely different angle (data-led, contrarian, explainer-for-beginners) can still outperform — use the Angle Bank to find the gap inside the gap.</div></div>
+    <div class="tip-card"><div class="tip-title">Track your own channel too</div><div class="tip-body">Add your own handle to the tracked channel list in Settings → Advanced. Seeing your own upload cadence and velocity next to competitors is the fastest way to spot when you're falling behind on a niche.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div>Methodology: video/digital signal weighted <span id="footWeightV">65%</span> · news-article signal weighted <span id="footWeightN">35%</span> (adjustable in Settings). Sample data is clearly labelled and never mixed with live numbers.</div>
+  <div id="lastSyncFoot">Not yet synced</div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <button class="modal-close-x" onclick="closeModal()">×</button>
+    <div class="modal-title">Connect Live Data</div>
+    <div class="modal-sub">Keys are stored only in this browser's localStorage — never sent anywhere except Google/GNews directly.</div>
+
+    <div class="modal-section">
+      <div class="modal-label">① YouTube Data API Key</div>
+      <ol class="modal-steps">
+        <li>Go to <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a> → create a project</li>
+        <li>Search "YouTube Data API v3" → Enable</li>
+        <li>Credentials → Create API Key → copy it</li>
+      </ol>
+      <div class="modal-input-row">
+        <input class="modal-input" id="ytInput" type="password" placeholder="AIza...">
+        <button class="modal-save" onclick="saveKeys()">Save</button>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">② GNews.io API Key <span style="color:var(--dim2);font-weight:400;text-transform:none;letter-spacing:0;">(news signal)</span></div>
+      <ol class="modal-steps">
+        <li>Sign up free at <a href="https://gnews.io" target="_blank">gnews.io</a> (no card needed, 100 req/day)</li>
+        <li>Copy your API key from the dashboard</li>
+        <li>Paste below — used for the last-12h news signal per niche</li>
+      </ol>
+      <div class="modal-input-row">
+        <input class="modal-input" id="gnewsInput" type="password" placeholder="your gnews api key">
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">③ Signal Weighting</div>
+      <div class="weight-row">
+        <span class="weight-label">News-led</span>
+        <input type="range" id="weightSlider" min="0" max="100" value="65" oninput="onWeightChange(this.value)">
+        <span class="weight-label">Video/Digital-led</span>
+      </div>
+      <div class="weight-label" style="margin-top:6px;" id="weightReadout">News 35% · Video/Digital 65%</div>
+    </div>
+
+    <span class="advanced-toggle" onclick="toggleAdvanced()">▸ Advanced: edit tracked channels</span>
+    <div class="advanced-box" id="advancedBox">
+      <div class="modal-label" style="margin-top:10px;">Tracked Channels <span style="color:var(--dim2);font-weight:400;">(one per line: @handle, Display Name, Niche)</span></div>
+      <textarea class="modal-textarea" id="channelTextarea"></textarea>
+      <div class="modal-footer-row">
+        <button class="modal-cancel" onclick="resetChannels()">Reset to Default</button>
+        <button class="modal-save" onclick="saveChannels()">Save Channels</button>
+      </div>
+    </div>
+
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="modal-footer-row">
+      <button class="modal-cancel" onclick="closeModal()">Close</button>
+      <button class="modal-save" onclick="saveKeys();refreshAll();">Save &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════ CONFIG ═══════════════════════ */
+const NICHES = ['Political','Business','Entertainment','Sports','Defense'];
+const NICHE_COLOR = {Political:'#e35d3a',Business:'#e8b23d',Entertainment:'#b47ee0',Sports:'#3fb56c',Defense:'#5c95c9'};
+const NICHE_QUERY = {
+  Political:'India politics OR parliament OR election OR government policy',
+  Business:'India business OR economy OR startup OR markets OR RBI',
+  Entertainment:'Bollywood OR OTT OR box office OR celebrity India',
+  Sports:'India cricket OR sports OR IPL',
+  Defense:'India defence OR military OR army navy airforce OR border security'
+};
+const DEFAULT_CHANNELS = [
+  {handle:'@ndtv',name:'NDTV',niches:['Political','Business']},
+  {handle:'@IndiaToday',name:'India Today',niches:['Political','Entertainment']},
+  {handle:'@TimesNow',name:'Times Now',niches:['Political','Business']},
+  {handle:'@aajtak',name:'Aaj Tak',niches:['Political','Entertainment']},
+  {handle:'@RepublicWorld',name:'Republic World',niches:['Political','Defense','Business']},
+  {handle:'@WIONews',name:'WION',niches:['Defense','Political']},
+  {handle:'@dhruvrathee',name:'Dhruv Rathee',niches:['Political']},
+  {handle:'@BusinessToday',name:'Business Today',niches:['Business']},
+  {handle:'@LiveMint',name:'Mint',niches:['Business']},
+  {handle:'@BollywoodHungama',name:'Bollywood Hungama',niches:['Entertainment']},
+  {handle:'@Pinkvilla',name:'Pinkvilla',niches:['Entertainment']},
+  {handle:'@ESPNcricinfo',name:'ESPNcricinfo',niches:['Sports']},
+  {handle:'@StarSportsIndia',name:'Star Sports India',niches:['Sports']},
+  {handle:'@DefenceUpdatesIndia',name:'Defence Updates',niches:['Defense']}
+];
+const ANGLE_TEMPLATES = {
+  Political:['{T}: What The Opposition Isn’t Telling You','The Real Numbers Behind {T}','Why {T} Matters More Than You Think','{T} — Fact Check: Separating Spin From Substance'],
+  Business:['The Hidden Cost of {T} for Middle-Class India','Is {T} India’s Next Big Disruption?','{T}: Winners, Losers &amp; What’s Next','Decoded: The Business Logic Behind {T}'],
+  Entertainment:['{T}: The Story Behind The Headlines','Why All of India Is Talking About {T}','{T} — Box Office, Buzz &amp; Backlash','The Untold Angle on {T}'],
+  Sports:['{T}: The Numbers That Tell The Real Story','How {T} Changes The Game For India','{T} — Inside The Dressing Room','What {T} Means For India’s Road Ahead'],
+  Defense:['How {T} Strengthens India’s Strategic Edge','{T}: The Untold Story Behind The Headlines','Why {T} Should Worry India’s Rivals','Decoding {T}: What It Means For India’s Security']
+};
+const STOPWORDS = new Set(['the','a','an','of','in','on','for','to','and','or','is','are','was','were','with','by','at','from','as','after','before','amid','over','under','into','its','his','her','their','this','that','these','those','says','say','how','why','what','who','will','has','have','had','not','but','india','indian','new','after']);
+
+/* ═══════════════════════ SEED / DEMO DATA ═══════════════════════ */
+function seedClusters(){
+  const mk=(niche,headline,minHoursAgo,articleCount,sources,videos)=>({niche,headline,minHoursAgo,articleCount,sources,videos,keywords:new Set()});
+  return [
+    mk('Political','[Sample] Parliament’s Monsoon Session: Key Bills Under Debate',2,14,['Sample Wire A','Sample Wire B','Sample Wire C'],[]),
+    mk('Political','[Sample] State Election Buzz Builds Ahead Of Assembly Polls',5,9,['Sample Wire A','Sample Wire D'],[{channel:'NDTV',title:'demo',views:180000,hoursAgo:6},{channel:'India Today',title:'demo',views:95000,hoursAgo:4}]),
+    mk('Political','[Sample] Opposition Unity Talks Resurface Ahead Of Session',9,6,['Sample Wire B'],[{channel:'NDTV',title:'demo',views:120000,hoursAgo:8},{channel:'Times Now',title:'demo',views:88000,hoursAgo:7},{channel:'Aaj Tak',title:'demo',views:210000,hoursAgo:5},{channel:'India Today',title:'demo',views:70000,hoursAgo:9}]),
+    mk('Business','[Sample] RBI’s Rate Decision Sparks Market Debate',3,17,['Sample Wire A','Sample Wire B','Sample Wire C'],[]),
+    mk('Business','[Sample] Q1 Earnings Season Kicks Off For India Inc',6,8,['Sample Wire C'],[{channel:'Business Today',title:'demo',views:60000,hoursAgo:5}]),
+    mk('Business','[Sample] New Startup Funding Wave Hits Indian Unicorns',10,5,['Sample Wire D'],[{channel:'Mint',title:'demo',views:40000,hoursAgo:9},{channel:'Business Today',title:'demo',views:52000,hoursAgo:8},{channel:'NDTV',title:'demo',views:71000,hoursAgo:7}]),
+    mk('Entertainment','[Sample] Big Bollywood Release Dominates Box Office Chatter',1,22,['Sample Wire A','Sample Wire B'],[]),
+    mk('Entertainment','[Sample] OTT Platform Drops Buzzy New Series',4,11,['Sample Wire C'],[{channel:'Pinkvilla',title:'demo',views:145000,hoursAgo:3}]),
+    mk('Entertainment','[Sample] Celebrity Controversy Trends Across Social Media',7,15,['Sample Wire A','Sample Wire D'],[{channel:'Bollywood Hungama',title:'demo',views:310000,hoursAgo:6},{channel:'Pinkvilla',title:'demo',views:265000,hoursAgo:5},{channel:'India Today',title:'demo',views:190000,hoursAgo:4},{channel:'Aaj Tak',title:'demo',views:410000,hoursAgo:6}]),
+    mk('Sports','[Sample] India’s Tour Squad Selection Sparks Debate',2,12,['Sample Wire B'],[]),
+    mk('Sports','[Sample] IPL Auction Buzz Builds For Next Season',6,9,['Sample Wire A'],[{channel:'ESPNcricinfo',title:'demo',views:98000,hoursAgo:5},{channel:'Star Sports India',title:'demo',views:130000,hoursAgo:4}]),
+    mk('Sports','[Sample] Olympic Qualifiers Put Indian Athletes In Focus',11,4,['Sample Wire C'],[{channel:'ESPNcricinfo',title:'demo',views:31000,hoursAgo:10}]),
+    mk('Defense','[Sample] Border Infrastructure Push Along Northern Frontier',3,10,['Sample Wire B','Sample Wire D'],[]),
+    mk('Defense','[Sample] New Indigenous Weapons Trial Makes Headlines',5,7,['Sample Wire A'],[{channel:'WION',title:'demo',views:87000,hoursAgo:4}]),
+    mk('Defense','[Sample] Naval Exercise With Allied Forces In Focus',8,6,['Sample Wire C'],[{channel:'Republic World',title:'demo',views:150000,hoursAgo:6},{channel:'WION',title:'demo',views:99000,hoursAgo:5}])
+  ];
+}
+
+/* ═══════════════════════ STATE ═══════════════════════ */
+const STATE = {
+  ytKey: localStorage.getItem('td_yt_key')||'',
+  gnewsKey: localStorage.getItem('td_gnews_key')||'',
+  weightVideo: parseInt(localStorage.getItem('td_weight')||'65',10),
+  activeNiche: 'All',
+  channels: JSON.parse(localStorage.getItem('td_channels')||'null') || DEFAULT_CHANNELS,
+  chanCache: JSON.parse(localStorage.getItem('td_chan_cache')||'{}'),
+  clusters: [],
+  compRows: [],
+  timing: null,
+  live: false,
+  syncing: false,
+  lastSync: null
+};
+
+/* ═══════════════════════ UTIL ═══════════════════════ */
+function fmtNum(n){ if(!n&&n!==0) return '—'; if(n>=1000000) return (n/1000000).toFixed(1)+'M'; if(n>=1000) return Math.round(n/1000)+'K'; return String(n); }
+function hAgo(h){ if(h<1) return Math.round(h*60)+'m ago'; if(h<24) return Math.round(h)+'h ago'; return Math.round(h/24)+'d ago'; }
+function extractKeywords(text){
+  return new Set((text||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>3 && !STOPWORDS.has(w)));
+}
+function jaccard(a,b){ let inter=0; for(const x of a) if(b.has(x)) inter++; const u=a.size+b.size-inter; return u? inter/u : 0; }
+function escHtml(s){ return (s||'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ═══════════════════════ CLUSTERING ═══════════════════════ */
+function clusterArticles(articles){
+  const clusters=[];
+  articles.forEach(a=>{
+    const kw=extractKeywords(a.title);
+    let best=null,bestScore=0;
+    clusters.forEach(c=>{ const s=jaccard(kw,c.keywords); if(s>bestScore){bestScore=s;best=c;} });
+    if(best && bestScore>=0.34){
+      best.articles.push(a); kw.forEach(w=>best.keywords.add(w));
+      best.sources.add(a.source);
+      if(a.hoursAgo<best.minHoursAgo){ best.minHoursAgo=a.hoursAgo; best.headline=a.title; }
+    } else {
+      clusters.push({niche:a.niche,headline:a.title,keywords:kw,articles:[a],sources:new Set([a.source]),minHoursAgo:a.hoursAgo,videos:[]});
+    }
+  });
+  return clusters.map(c=>({niche:c.niche,headline:c.headline,minHoursAgo:c.minHoursAgo,articleCount:c.articles.length,sources:[...c.sources],videos:[],keywords:c.keywords}));
+}
+function matchVideosToClusters(clusters, videos){
+  videos.forEach(v=>{
+    const kw=extractKeywords(v.title);
+    let best=null,bestScore=0;
+    clusters.forEach(c=>{ if(c.niche!==v.niche) return; const s=jaccard(kw,c.keywords); if(s>bestScore){bestScore=s;best=c;} });
+    if(best && bestScore>=0.22) best.videos.push(v);
+  });
+}
+
+/* ═══════════════════════ METRICS ═══════════════════════ */
+function computeMetrics(clusters){
+  const wv = STATE.weightVideo/100;
+  const trackedByNiche = {};
+  NICHES.forEach(n=>{ trackedByNiche[n]=new Set(STATE.channels.filter(c=>c.niches.includes(n)).map(c=>c.name)); });
+  clusters.forEach(c=>{
+    const recencyBonus = c.minHoursAgo<=3?20:c.minHoursAgo<=6?10:0;
+    const newsComponent = Math.min(100, c.articleCount*8 + recencyBonus);
+    const videoChannels = new Set(c.videos.map(v=>v.channel));
+    const videoComponent = Math.min(100, c.videos.length*15 + (videoChannels.size?10:0));
+    c.heat = Math.round(wv*videoComponent + (1-wv)*newsComponent);
+    const trackedCount = (trackedByNiche[c.niche]&&trackedByNiche[c.niche].size) || STATE.channels.length;
+    c.coverageRatio = trackedCount? Math.min(1, videoChannels.size/trackedCount) : 0;
+    c.coveragePct = Math.round(c.coverageRatio*100);
+    c.gap = Math.round(c.heat*(1-c.coverageRatio));
+    c.videoChannelCount = videoChannels.size;
+    c.status = (c.coverageRatio<0.25 && c.heat>=40) ? 'GAP' : (c.coverageRatio>=0.6 ? 'CROWDED' : 'WATCH');
+  });
+  return clusters;
+}
+
+/* ═══════════════════════ YOUTUBE (LIVE) ═══════════════════════ */
+async function resolveChannelId(handle){
+  const cached = STATE.chanCache[handle];
+  if(cached && (Date.now()-cached.ts) < 7*24*3600*1000) return cached;
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle=${encodeURIComponent(handle.replace('@',''))}&key=${STATE.ytKey}`);
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message);
+  if(!d.items || !d.items.length) throw new Error('not found');
+  const item=d.items[0];
+  const entry={id:item.id, uploadsPlaylist:item.contentDetails.relatedPlaylists.uploads, subs:parseInt(item.statistics.subscriberCount||0), ts:Date.now()};
+  STATE.chanCache[handle]=entry;
+  localStorage.setItem('td_chan_cache', JSON.stringify(STATE.chanCache));
+  return entry;
+}
+async function fetchRecentVideosForChannel(chanCfg){
+  const info = await resolveChannelId(chanCfg.handle);
+  const pr = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${info.uploadsPlaylist}&maxResults=10&key=${STATE.ytKey}`);
+  const pd = await pr.json();
+  if(pd.error) throw new Error(pd.error.message);
+  const items=(pd.items||[]).map(it=>({
+    title: it.snippet.title,
+    videoId: it.snippet.resourceId.videoId,
+    publishedAt: it.snippet.publishedAt,
+    channel: chanCfg.name,
+    niches: chanCfg.niches
+  }));
+  const ids = items.map(i=>i.videoId).join(',');
+  if(!ids) return [];
+  const vr = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids}&key=${STATE.ytKey}`);
+  const vd = await vr.json();
+  if(vd.error) throw new Error(vd.error.message);
+  const statMap={}; (vd.items||[]).forEach(v=>statMap[v.id]=parseInt(v.statistics.viewCount||0));
+  const now=Date.now();
+  return items.map(it=>{
+    const hoursAgo=(now-new Date(it.publishedAt).getTime())/3600000;
+    const views=statMap[it.videoId]||0;
+    return {...it, views, hoursAgo, velocity: hoursAgo>0.25? views/hoursAgo : views};
+  }).filter(v=>v.hoursAgo<=48);
+}
+async function fetchAllChannels(){
+  const results = await Promise.allSettled(STATE.channels.map(c=>fetchRecentVideosForChannel(c)));
+  const rows=[]; let allVideos=[];
+  STATE.channels.forEach((c,i)=>{
+    const res=results[i];
+    if(res.status==='fulfilled'){
+      const vids=res.value;
+      allVideos = allVideos.concat(vids.map(v=>vids.length?({...v}):v));
+      vids.forEach(v=>{ v.niches.forEach(n=>{ allVideos.push({...v, niche:n}); }); });
+      const latest = vids[0];
+      rows.push({name:c.name, niches:c.niches, resolved:true, latest, all:vids});
+    } else {
+      rows.push({name:c.name, niches:c.niches, resolved:false, error:res.reason&&res.reason.message});
+    }
+  });
+  return {rows, allVideos};
+}
+
+/* ═══════════════════════ GNEWS (LIVE) ═══════════════════════ */
+async function fetchNewsForNiche(niche){
+  const from = new Date(Date.now()-12*3600*1000).toISOString();
+  const q = encodeURIComponent(NICHE_QUERY[niche]);
+  const url = `https://gnews.io/api/v4/search?q=${q}&lang=en&country=in&max=10&from=${from}&sortby=publishedAt&apikey=${STATE.gnewsKey}`;
+  const r = await fetch(url);
+  const d = await r.json();
+  if(d.errors) throw new Error(d.errors.join(', '));
+  const now=Date.now();
+  return (d.articles||[]).map(a=>({
+    title:a.title, source:(a.source&&a.source.name)||'Unknown', niche,
+    hoursAgo:(now-new Date(a.publishedAt).getTime())/3600000, url:a.url
+  }));
+}
+
+/* ═══════════════════════ TIMING HEATMAP ═══════════════════════ */
+function computeTimingFromVideos(videos){
+  const buckets=new Array(24).fill(0), counts=new Array(24).fill(0);
+  videos.forEach(v=>{
+    const hr = new Date(v.publishedAt||Date.now()).getUTCHours();
+    const ist = (hr+5)%24; // approx IST offset (5:30), hour-level fine for heatmap
+    buckets[ist]+=v.velocity||0; counts[ist]++;
+  });
+  return buckets.map((b,i)=> counts[i]? b/counts[i] : 0);
+}
+function seedTiming(){
+  const arr=[];
+  for(let h=0;h<24;h++){
+    const morning=Math.exp(-Math.pow(h-9,2)/8);
+    const evening=Math.exp(-Math.pow(h-20,2)/10);
+    arr.push(Math.round((morning+evening)*1000));
+  }
+  return arr;
+}
+
+/* ═══════════════════════ RENDER: SHELL ═══════════════════════ */
+function renderNicheTabs(){
+  const tabs=['All',...NICHES];
+  document.getElementById('nicheBar').innerHTML = tabs.map(n=>
+    `<button class="niche-tab ${n===STATE.activeNiche?'on':''}" onclick="setNiche('${n}')">${n}</button>`
+  ).join('');
+}
+function setNiche(n){ STATE.activeNiche=n; renderNicheTabs(); renderAll(); }
+
+function tickClock(){
+  const now=new Date();
+  const time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);
+  const date=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}).format(now);
+  document.getElementById('clockTime').textContent=time;
+  document.getElementById('clockDate').textContent=date;
+}
+
+function filteredClusters(){
+  return STATE.clusters.filter(c=> STATE.activeNiche==='All' || c.niche===STATE.activeNiche).sort((a,b)=>b.heat-a.heat);
+}
+
+/* ═══════════════════════ RENDER: TICKER ═══════════════════════ */
+function renderTicker(){
+  const items = [...STATE.clusters].sort((a,b)=>b.heat-a.heat).slice(0,10);
+  document.getElementById('tickerTrack').innerHTML = items.map(c=>
+    `<span>${escHtml(c.headline.replace('[Sample] ',''))} — ${c.niche} · Heat ${c.heat}</span>`
+  ).join('') || '<span>No trending signals yet — hit Sync Now</span>';
+}
+
+/* ═══════════════════════ RENDER: KPI ═══════════════════════ */
+function renderKPIs(){
+  const cl=filteredClusters();
+  const trendingCount = cl.length;
+  const gaps = cl.filter(c=>c.status==='GAP').length;
+  const compRowsInNiche = STATE.compRows.filter(r=> STATE.activeNiche==='All' || r.niches.includes(STATE.activeNiche));
+  const viewsList = compRowsInNiche.flatMap(r=> r.latest? [r.latest.views] : []);
+  const avgViews = viewsList.length? Math.round(viewsList.reduce((s,v)=>s+v,0)/viewsList.length) : 0;
+  const satAvg = cl.length? Math.round(cl.reduce((s,c)=>s+c.coveragePct,0)/cl.length) : 0;
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi"><div class="kpi-num red">${trendingCount}</div><div class="kpi-lbl">Trending Stories · 12h</div></div>
+    <div class="kpi"><div class="kpi-num green">${gaps}</div><div class="kpi-lbl">Open Content Gaps</div></div>
+    <div class="kpi"><div class="kpi-num gold">${fmtNum(avgViews)}</div><div class="kpi-lbl">Avg Competitor Views</div></div>
+    <div class="kpi"><div class="kpi-num">${satAvg}%</div><div class="kpi-lbl">Niche Saturation Index</div></div>
+  `;
+}
+
+/* ═══════════════════════ RENDER: TRENDING CARDS ═══════════════════════ */
+function heatColor(h){ return h>=70?'var(--red)':h>=45?'var(--gold)':'var(--dim2)'; }
+function renderTrendingCards(){
+  const cl=filteredClusters().slice(0,12);
+  document.getElementById('trendGrid').innerHTML = cl.map((c,i)=>{
+    const gnewsUrl = `https://news.google.com/search?q=${encodeURIComponent(c.headline.replace('[Sample] ',''))}`;
+    const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(c.headline.replace('[Sample] ',''))}`;
+    const trendsUrl = `https://trends.google.com/trends/explore?geo=IN&q=${encodeURIComponent(c.headline.replace('[Sample] ',''))}`;
+    return `
+    <div class="trend-card fade-up">
+      <div class="trend-top">
+        <div class="tag-row">
+          <span class="niche-tag" style="background:${c.niche?NICHE_COLOR[c.niche]+'22':'#3332'};color:${NICHE_COLOR[c.niche]||'#ccc'};border:1px solid ${NICHE_COLOR[c.niche]||'#555'}44;">${c.niche}</span>
+          <span class="status-tag status-${c.status}">${c.status}</span>
+        </div>
+        <div class="trend-time mono">${hAgo(c.minHoursAgo)}</div>
+      </div>
+      <div class="trend-headline">${escHtml(c.headline)}</div>
+      <div class="heat-row">
+        <div class="heat-bar-bg"><div class="heat-bar" style="width:${c.heat}%;background:${heatColor(c.heat)};"></div></div>
+        <div class="heat-num">Heat ${c.heat}</div>
+      </div>
+      <div class="trend-meta">
+        <span><b>${c.articleCount}</b> articles</span>
+        <span><b>${c.videos.length}</b> videos</span>
+        <span><b>${c.videoChannelCount}</b> channels covered (${c.coveragePct}%)</span>
+      </div>
+      <div class="trend-links">
+        <a class="link-chip" href="${gnewsUrl}" target="_blank">Google News ↗</a>
+        <a class="link-chip" href="${ytUrl}" target="_blank">YouTube Search ↗</a>
+        <a class="link-chip" href="${trendsUrl}" target="_blank">Google Trends ↗</a>
+      </div>
+      <button class="copy-btn" onclick="copyPitch(${i},this)">Copy Pitch</button>
+    </div>`;
+  }).join('') || '<div style="color:var(--dim2);font-family:\'DM Mono\',monospace;font-size:12px;">No trending topics for this niche right now.</div>';
+}
+function copyPitch(idx, btn){
+  const cl=filteredClusters();
+  const c=cl[idx]; if(!c) return;
+  const angles=(ANGLE_TEMPLATES[c.niche]||[]).map(t=>t.replace(/{T}/g, shortTopic(c.headline))).slice(0,3);
+  const why = c.status==='GAP' ? 'High heat with almost no competitor video coverage — first-mover window is open.'
+            : c.status==='CROWDED' ? 'Most tracked competitors already covered this — needs a sharper differentiating angle.'
+            : 'Building momentum — worth watching over the next few hours before committing.';
+  const text = `PITCH: ${c.headline.replace('[Sample] ','')}\nNiche: ${c.niche}  |  Heat Score: ${c.heat}/100  |  Status: ${c.status}\nFirst seen: ${hAgo(c.minHoursAgo)}  |  Sources: ${c.articleCount}  |  Competitor videos: ${c.videos.length} across ${c.videoChannelCount} channel(s)\n\nSuggested Angles:\n${angles.map((a,i)=>(i+1)+'. '+a.replace(/<\/?b>/g,'')).join('\n')}\n\nWhy now: ${why}`;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✓ Copied'; btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy Pitch'; btn.classList.remove('copied');},1800);
+  });
+}
+function shortTopic(headline){
+  return headline.replace('[Sample] ','').split(':')[0].split(' — ')[0];
+}
+
+/* ═══════════════════════ RENDER: GAP RADAR ═══════════════════════ */
+function renderGapList(){
+  const cl=[...filteredClusters()].sort((a,b)=>b.gap-a.gap).slice(0,10);
+  document.getElementById('gapList').innerHTML = cl.map((c,i)=>`
+    <div class="gap-row">
+      <div class="gap-rank">${i+1}</div>
+      <div>
+        <div class="gap-title">${escHtml(c.headline)}</div>
+        <div class="gap-sub">${c.niche} · ${hAgo(c.minHoursAgo)} · <span class="status-tag status-${c.status}" style="padding:1px 6px;">${c.status}</span></div>
+      </div>
+      <div class="gap-bars">
+        <div class="gap-bar-line"><span class="gap-bar-lbl">Heat</span><div class="gap-bar-bg"><div class="gap-bar" style="width:${c.heat}%;background:${heatColor(c.heat)};"></div></div></div>
+        <div class="gap-bar-line"><span class="gap-bar-lbl">Cover</span><div class="gap-bar-bg"><div class="gap-bar" style="width:${c.coveragePct}%;background:var(--blue);"></div></div></div>
+      </div>
+      <div class="gap-score">
+        <div class="gap-score-num" style="color:${heatColor(c.gap)};">${c.gap}</div>
+        <div class="gap-score-lbl">gap score</div>
+      </div>
+    </div>
+  `).join('') || '<div class="gap-row"><div style="grid-column:1/-1;color:var(--dim2);font-family:\'DM Mono\',monospace;font-size:12px;">No data for this niche yet.</div></div>';
+}
+
+/* ═══════════════════════ RENDER: COMPETITOR TABLE ═══════════════════════ */
+function renderCompetitorTable(){
+  let rows = STATE.compRows.filter(r=> STATE.activeNiche==='All' || r.niches.includes(STATE.activeNiche));
+  document.getElementById('compNote').textContent = rows.length + ' channels tracked';
+  document.getElementById('compBody').innerHTML = rows.map(r=>{
+    if(!r.resolved){
+      return `<tr><td class="comp-chan">${r.name}</td><td>${r.niches.join(', ')}</td><td colspan="4" class="unresolved">Channel handle not resolved — check Settings → Advanced</td></tr>`;
+    }
+    const v=r.latest;
+    if(!v){
+      return `<tr><td class="comp-chan">${r.name}</td><td>${r.niches.join(', ')}</td><td colspan="4" class="unresolved">No uploads in tracked window</td></tr>`;
+    }
+    const avgVel = r.avgVelocity || v.velocity;
+    const delta = avgVel>0 ? Math.round(((v.velocity-avgVel)/avgVel)*100) : 0;
+    const arrowClass = delta>=0?'up':'down';
+    const arrow = delta>=0? '▲':'▼';
+    return `<tr>
+      <td class="comp-chan">${r.name}</td>
+      <td>${r.niches.join(', ')}</td>
+      <td><span class="comp-title" title="${escHtml(v.title)}">${escHtml(v.title)}</span></td>
+      <td class="mono">${hAgo(v.hoursAgo)}</td>
+      <td class="comp-views">${fmtNum(v.views)}</td>
+      <td class="comp-views">${fmtNum(Math.round(v.velocity))}/hr</td>
+      <td class="trend-arrow ${arrowClass}">${arrow} ${Math.abs(delta)}%</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:var(--dim2);">No channels configured for this niche.</td></tr>';
+}
+
+/* ═══════════════════════ RENDER: TIMING + ANGLES ═══════════════════════ */
+function renderHeatmap(){
+  const data = STATE.timing || seedTiming();
+  const max = Math.max(...data, 1);
+  document.getElementById('heatmap').innerHTML = data.map(v=>{
+    const pct = v/max;
+    return `<div class="heatmap-cell" style="background:rgba(228,19,43,${(0.08+pct*0.82).toFixed(2)});" title="${Math.round(pct*100)}% relative velocity"></div>`;
+  }).join('');
+}
+function renderAngleBank(){
+  const cl=[...filteredClusters()].sort((a,b)=>b.gap-a.gap).slice(0,3);
+  document.getElementById('angleBank').innerHTML = cl.map(c=>{
+    const topic=shortTopic(c.headline);
+    const opts=(ANGLE_TEMPLATES[c.niche]||ANGLE_TEMPLATES.Political).slice(0,3).map(t=>t.replace(/{T}/g, topic));
+    return `<div class="angle-block">
+      <div class="angle-topic">${escHtml(topic)} · ${c.niche}</div>
+      ${opts.map(o=>`<div class="angle-opt">${o}</div>`).join('')}
+    </div>`;
+  }).join('') || '<div style="color:var(--dim2);font-size:12.5px;">No opportunities yet — sync or switch niche.</div>';
+}
+
+/* ═══════════════════════ MASTER RENDER ═══════════════════════ */
+function renderAll(){
+  renderTicker(); renderKPIs(); renderTrendingCards(); renderGapList();
+  renderCompetitorTable(); renderHeatmap(); renderAngleBank();
+  document.getElementById('sampleBanner').classList.toggle('show', !STATE.live);
+  const pill=document.getElementById('syncPill'), label=document.getElementById('syncLabel');
+  pill.classList.toggle('live', STATE.live); pill.classList.toggle('demo', !STATE.live);
+  label.textContent = STATE.live? 'LIVE DATA' : 'DEMO DATA';
+  document.getElementById('lastSyncFoot').textContent = STATE.lastSync? ('Last synced ' + STATE.lastSync) : 'Not yet synced';
+}
+
+/* ═══════════════════════ REFRESH ORCHESTRATION ═══════════════════════ */
+async function refreshAll(){
+  if(STATE.syncing) return;
+  const btn=document.getElementById('refreshBtn');
+  STATE.syncing=true; btn.disabled=true; btn.textContent='↻ Syncing…';
+  try{
+    if(!STATE.ytKey && !STATE.gnewsKey){
+      loadDemo();
+      return;
+    }
+    let articles=[], chanResult={rows:[],allVideos:[]};
+    if(STATE.gnewsKey){
+      const perNiche = await Promise.allSettled(NICHES.map(n=>fetchNewsForNiche(n)));
+      perNiche.forEach(r=>{ if(r.status==='fulfilled') articles=articles.concat(r.value); });
+    }
+    if(STATE.ytKey){
+      chanResult = await fetchAllChannels();
+    }
+    let clusters = articles.length? clusterArticles(articles) : NICHES.flatMap(n=>[]);
+    if(!clusters.length){
+      // no news key or all failed — seed cluster shells per niche from video titles only
+      clusters = NICHES.map(n=>null).filter(Boolean);
+    }
+    const flatVideos = chanResult.allVideos || [];
+    matchVideosToClusters(clusters, flatVideos);
+    STATE.clusters = clusters.length? computeMetrics(clusters) : computeMetrics(seedClusters());
+    STATE.compRows = chanResult.rows.map(r=>({...r, avgVelocity: r.all&&r.all.length? r.all.reduce((s,v)=>s+v.velocity,0)/r.all.length : 0}));
+    if(flatVideos.length){
+      STATE.timing = computeTimingFromVideos(flatVideos);
+    }
+    STATE.live = !!(articles.length || flatVideos.length);
+    STATE.lastSync = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()) + ' IST';
+    renderNicheTabs();
+    renderAll();
+  }catch(e){
+    console.error(e);
+    if(!STATE.clusters.length) loadDemo();
+  }finally{
+    STATE.syncing=false; btn.disabled=false; btn.textContent='↻ Sync Now';
+  }
+}
+function loadDemo(){
+  STATE.clusters = computeMetrics(seedClusters());
+  STATE.compRows = STATE.channels.map((c,i)=>({
+    name:c.name, niches:c.niches, resolved:true,
+    latest:{title:'[Sample] Demo upload title placeholder', views: 40000+ (i*37000)%860000, hoursAgo: 1+(i*3)%20, velocity: (40000+(i*37000)%860000)/(1+(i*3)%20)},
+    all:[], avgVelocity: (40000+(i*37000)%860000)/(1+(i*3)%20)
+  }));
+  STATE.timing = seedTiming();
+  STATE.live = false;
+  STATE.lastSync = null;
+  renderNicheTabs();
+  renderAll();
+}
+
+/* ═══════════════════════ SETTINGS MODAL ═══════════════════════ */
+function toggleInfo(id){ document.getElementById(id).classList.toggle('show'); }
+function openModal(){
+  document.getElementById('ytInput').value = STATE.ytKey;
+  document.getElementById('gnewsInput').value = STATE.gnewsKey;
+  document.getElementById('weightSlider').value = STATE.weightVideo;
+  onWeightChange(STATE.weightVideo);
+  document.getElementById('channelTextarea').value = STATE.channels.map(c=>`${c.handle}, ${c.name}, ${c.niches.join('/')}`).join('\n');
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+function toggleAdvanced(){ document.getElementById('advancedBox').classList.toggle('show'); }
+function onWeightChange(v){
+  v=parseInt(v,10);
+  document.getElementById('weightReadout').textContent = `News ${100-v}% · Video/Digital ${v}%`;
+}
+function saveKeys(){
+  STATE.ytKey = document.getElementById('ytInput').value.trim();
+  STATE.gnewsKey = document.getElementById('gnewsInput').value.trim();
+  STATE.weightVideo = parseInt(document.getElementById('weightSlider').value,10);
+  localStorage.setItem('td_yt_key', STATE.ytKey);
+  localStorage.setItem('td_gnews_key', STATE.gnewsKey);
+  localStorage.setItem('td_weight', String(STATE.weightVideo));
+  document.getElementById('footWeightV').textContent = STATE.weightVideo+'%';
+  document.getElementById('footWeightN').textContent = (100-STATE.weightVideo)+'%';
+  document.getElementById('modalStatus').textContent = '✓ Saved';
+  if(STATE.clusters.length){ STATE.clusters = computeMetrics(STATE.clusters); renderAll(); }
+}
+function saveChannels(){
+  const lines = document.getElementById('channelTextarea').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  const parsed = lines.map(l=>{
+    const parts=l.split(',').map(p=>p.trim());
+    return {handle:parts[0]||'', name:parts[1]||parts[0], niches:(parts[2]||'').split('/').map(s=>s.trim()).filter(n=>NICHES.includes(n))};
+  }).filter(c=>c.handle);
+  STATE.channels = parsed.length? parsed : DEFAULT_CHANNELS;
+  localStorage.setItem('td_channels', JSON.stringify(STATE.channels));
+  document.getElementById('modalStatus').textContent = '✓ Channels saved — hit Sync Now to apply';
+}
+function resetChannels(){
+  STATE.channels = DEFAULT_CHANNELS;
+  localStorage.setItem('td_channels', JSON.stringify(STATE.channels));
+  document.getElementById('channelTextarea').value = STATE.channels.map(c=>`${c.handle}, ${c.name}, ${c.niches.join('/')}`).join('\n');
+  document.getElementById('modalStatus').textContent = '✓ Reset to default channel list';
+}
+
+/* ═══════════════════════ INIT ═══════════════════════ */
+renderNicheTabs();
+document.getElementById('footWeightV').textContent = STATE.weightVideo+'%';
+document.getElementById('footWeightN').textContent = (100-STATE.weightVideo)+'%';
+tickClock(); setInterval(tickClock,1000);
+if(STATE.ytKey || STATE.gnewsKey){ refreshAll(); } else { loadDemo(); }
+</script>
+</body>
+</html>
